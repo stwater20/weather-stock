@@ -1,0 +1,72 @@
+name: Update data, test and publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 氣象署大約中午 12:30 公布前一天的逐時資料。台灣時間 13:17 抓一次，16:17 補抓。
+    - cron: '17 5 * * *'
+    - cron: '17 8 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch yesterday's observations
+        if: github.event_name != 'push'
+        run: node tools/fetch.mjs
+      - name: Test calculations and data
+        run: node --test tests/*.test.mjs tests/*.test.cjs
+      - name: Build
+        run: |
+          node tools/site.mjs
+          for file in _site/*.js; do node --check "$file"; done
+      - name: Test visitor journeys on Chrome
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory _site >/tmp/site.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ >/dev/null
+          node tests/journey.cjs
+        env:
+          PW_CHANNEL: chrome
+      - name: Save new data
+        if: github.event_name != 'push'
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo '資料沒有變動'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "資料更新到 $(node -p "require('./data/meta.json').last")"
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: verify
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy verified website to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4

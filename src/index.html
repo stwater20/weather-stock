@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣天氣股票｜把 31 個測站的氣溫、雨量畫成 K 線圖</title>
+<meta name="description" content="一天的氣溫就是一根 K 棒，雨量是成交量。看臺北、臺中、高雄到玉山的日 K、週 K、月 K，附均線、KD、大盤燈圖回放和猜漲跌。資料來自中央氣象署，不是真的股票。">
+<link rel="canonical" href="https://weather-stock.sectools.tw/">
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="台灣天氣股票">
+<meta property="og:title" content="台灣天氣股票｜把 31 個測站的氣溫、雨量畫成 K 線圖">
+<meta property="og:description" content="一天的氣溫就是一根 K 棒，雨量是成交量。日 K、週 K、月 K、大盤燈圖回放和猜漲跌，資料來自中央氣象署。">
+<meta property="og:url" content="https://weather-stock.sectools.tw/">
+<meta property="og:image" content="https://weather-stock.sectools.tw/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="台灣天氣股票的電視牆，臺北氣溫畫成紅綠 K 線圖">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="台灣天氣股票｜把 31 個測站的氣溫、雨量畫成 K 線圖"><meta name="twitter:description" content="一天的氣溫就是一根 K 棒，雨量是成交量。資料來自中央氣象署。"><meta name="twitter:image" content="https://weather-stock.sectools.tw/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://weather-stock.sectools.tw/#app","name":"台灣天氣股票","url":"https://weather-stock.sectools.tw/","description":"把中央氣象署 31 個測站近一年的氣溫、氣壓、濕度、風速和雨量畫成 K 線圖。","inLanguage":"zh-Hant-TW","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","featureList":["氣溫日 K、週 K、月 K 與分時圖","均線、布林通道、KD、RSI、MACD","全台大盤燈圖回放","猜漲跌遊戲"],"image":"https://weather-stock.sectools.tw/og-image.png","isAccessibleForFree":true,"dateModified":"{{last}}","offers":{"@type":"Offer","price":0,"priceCurrency":"TWD"},"publisher":{"@type":"Organization","name":"SecTools.tw","url":"https://sectools.tw/"}},{"@type":"Dataset","name":"台灣 31 測站每日氣溫開高低收與雨量","description":"由中央氣象署逐時觀測整理的每日開盤、最高、最低、收盤氣溫，以及氣壓、濕度、風速、雨量和日照。","url":"https://github.com/stwater20/weather-stock/tree/main/data/daily","license":"https://data.gov.tw/license","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"SecTools.tw","url":"https://sectools.tw/"},"isBasedOn":"https://opendata.cwa.gov.tw/","spatialCoverage":"Taiwan","distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://github.com/stwater20/weather-stock/tree/main/data/daily"}}]}</script>
+<link rel="icon" href="/favicon.svg"><link rel="preload" href="/assets/work-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css">
+<script src="engine.js" defer></script><script src="led.js" defer></script><script src="chart.js" defer></script><script src="app.js" defer></script>
+</head><body data-v="{{data}}">
+{{led}}
+<div id="hall">
+<header class="wrap top"><h1><a class="brand" href="/">{{logo}}<span>台灣天氣股票</span></a></h1><p>一天的氣溫是一根 K 棒，雨量是成交量。</p>
+<nav aria-label="頁面導覽"><a href="#market">大盤燈圖</a><a href="#guess">猜漲跌</a><a href="#records">大事記</a><a href="/guide.html">怎麼看</a></nav></header>
+<main class="wrap">
+<div class="frame">
+<div class="ticker"><canvas id="marquee" aria-hidden="true"></canvas><button type="button" id="pause" aria-label="暫停跑馬燈"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5v14M16 5v14"/><path class="r" d="M8 5l11 7-11 7z"/></svg></button></div>
+<div class="wallbar"><p id="session">{{lastText}}收盤，漲跌比前一天</p><div class="seg" id="mode" role="group" aria-label="報價時間" hidden><button type="button" data-v="live">盤中</button><button type="button" data-v="close">收盤</button></div><label class="pick" for="region"><span class="sr">類股</span><select id="region"><option>北部</option><option>中部</option><option>南部</option><option>東部</option><option>山區</option><option>離島</option></select></label></div>
+<div class="quotes" id="quotes" data-tab="北部">{{cells}}</div>
+<section id="screen" aria-labelledby="stock">
+<div class="stockbar"><div class="who"><h2 id="stock">臺北</h2><p id="stockMeta">466920</p></div><div class="now" id="now"></div><button type="button" id="share" class="ghost">分享</button></div>
+<div class="tools"><div class="seg" id="period" role="group" aria-label="週期"><button type="button" data-v="x">分時</button><button type="button" data-v="d" aria-pressed="true">日 K</button><button type="button" data-v="w">週 K</button><button type="button" data-v="m">月 K</button></div><div class="seg" id="element" role="group" aria-label="看哪一項"><button type="button" data-v="t" aria-pressed="true">氣溫</button><button type="button" data-v="p">氣壓</button><button type="button" data-v="h">濕度</button><button type="button" data-v="w">風速</button></div>
+<label class="pick"><span>疊圖</span><select id="overlay"><option value="ma">均線</option><option value="boll">布林通道</option><option value="normal">歷年平均</option><option value="none">不疊線</option></select></label><label class="pick"><span>副圖</span><select id="sub"><option value="none">不加副圖</option><option value="kd">KD</option><option value="rsi">RSI</option><option value="macd">MACD</option><option value="sun">日照</option></select></label>
+<div class="zoom" role="group" aria-label="縮放"><button type="button" id="zoomOut" aria-label="縮小，看更多天">−</button><button type="button" id="zoomIn" aria-label="放大，看更少天">＋</button></div></div>
+<div class="trade"><div class="plot"><canvas id="chart" tabindex="0" role="img" aria-label="K 線圖載入中" aria-describedby="chartHelp"></canvas><p id="wait">載入 K 線圖…</p><p id="chartHelp" class="sr">左右方向鍵移動到每一根 K 棒，加減鍵縮放。</p></div>
+<dl class="book" id="book"></dl></div>
+<p id="talk" aria-live="polite"></p>
+<details id="rowsBox"><summary>看數字表</summary><div class="scroll" id="rows" tabindex="0" role="region" aria-label="K 線圖數字表"></div></details>
+</section>
+</div>
+</main>
+<div class="floor">{{audience}}</div>
+</div>
+<div class="wrap page">
+<section id="market" aria-labelledby="marketTitle"><h2 id="marketTitle">大盤燈圖</h2>
+<div class="replay"><div class="map frame"><div class="seg" id="lamp" role="group" aria-label="燈色代表"><button type="button" data-v="ch" aria-pressed="true">漲跌</button><button type="button" data-v="r">雨量</button></div><canvas id="map" role="img" aria-label="台灣大盤燈圖"></canvas><div id="tip" hidden></div><div class="scale" id="scale"></div></div>
+<div class="day"><article class="paper"><p class="date" id="day">{{lastText}}盤後焦點</p>{{news}}</article>
+<div class="ranks"><div class="seg" id="rankKind" role="group" aria-label="排行"><button type="button" data-v="gain">漲幅</button><button type="button" data-v="loss">跌幅</button><button type="button" data-v="amp">振幅</button><button type="button" data-v="rain">成交量</button></div><ol id="rank"></ol></div></div>
+<div class="scrub frame"><button type="button" id="play">回放一年</button><button type="button" id="prev" aria-label="前一天">‹</button><div class="track"><canvas id="line" aria-hidden="true"></canvas><input type="range" id="date" min="1" max="2" value="2" aria-label="選日期"></div><button type="button" id="next" aria-label="後一天">›</button></div></div>
+<p class="note">燈點用最近測站的數字，不是該地實測。平地指數是本島海拔 100 公尺以下 20 站的平均。</p></section>
+<section id="guess" aria-labelledby="guessTitle"><div class="intro"><h2 id="guessTitle">下一根，漲還是跌？</h2><p>看過去 45 天的氣溫 K 線，猜隔天收盤會比前一天高還是低。題目都是已經發生過的日子，地點和日期先遮住。</p></div>
+<div class="frame game" id="game"><p class="answer">題目載入中…</p></div>
+<p class="note">今天的 10 題大家都一樣。<button type="button" class="text" id="random">換隨機 10 題</button></p></section>
+<section id="records" aria-labelledby="recordsTitle"><div class="intro"><h2 id="recordsTitle">這一年的大事記</h2><div class="seg light" id="eventKind" role="group" aria-label="紀錄類型"><button type="button" data-v="loss" aria-pressed="true">單日大跌</button><button type="button" data-v="gain">單日大漲</button><button type="button" data-v="rain">爆量大雨</button><button type="button" data-v="amp">日夜溫差</button></div></div><ol id="events"></ol><p class="note">點一筆會跳到那天的 K 線圖。漲跌是當天半夜 12 點和前一天半夜 12 點的氣溫差。</p></section>
+<section id="how" aria-labelledby="howTitle"><h2 id="howTitle">股票字眼對照天氣</h2>
+<dl class="terms"><div><dt>開盤</dt><dd>凌晨 1 點的氣溫</dd></div><div><dt>最高、最低</dt><dd>當天最高溫和最低溫</dd></div><div><dt>收盤</dt><dd>半夜 12 點的氣溫</dd></div><div><dt>紅 K、黑 K</dt><dd>收盤比開盤高、比開盤低</dd></div><div><dt>成交量</dt><dd>當天雨量，單位毫米</dd></div><div><dt>停牌</dt><dd>測站當天讀數不足 18 小時</dd></div></dl>
+<p><a class="more" href="/guide.html">均線、KD、資料怎麼整理</a></p></section>
+</div>
+<footer class="wrap foot"><div class="seg light" id="palette" role="group" aria-label="漲跌顏色"><button type="button" data-v="tw" aria-pressed="true">紅漲綠跌</button><button type="button" data-v="us">綠漲紅跌</button><button type="button" data-v="cb">橘漲藍跌</button></div>{{source}}<p class="links"><a href="https://github.com/stwater20/weather-stock" target="_blank" rel="noopener">原始碼（MIT）</a><a href="https://sectools.tw/tools/" target="_blank" rel="noopener">SecTools.tw 其他工具</a></p></footer>
+{{support}}
+<p id="toast" role="status" hidden></p>
+</body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="canonical" href="{{page}}">
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="台灣天氣股票">
+<meta property="og:title" content="{{title}}"><meta property="og:description" content="{{desc}}"><meta property="og:url" content="{{page}}">
+<meta property="og:image" content="https://weather-stock.sectools.tw/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="台灣天氣股票的電視牆，臺北氣溫畫成紅綠 K 線圖">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{title}}"><meta name="twitter:description" content="{{desc}}"><meta name="twitter:image" content="https://weather-stock.sectools.tw/og-image.png">
+<script type="application/ld+json">{{ld}}</script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="app.css">
+</head><body>
+<header class="wrap top"><p class="site"><a class="brand" href="/">{{logo}}<span>台灣天氣股票</span></a></p><nav aria-label="頁面導覽"><a href="/">看盤</a><a href="/#guess">猜漲跌</a><a href="/guide.html">怎麼看</a></nav></header>
+<main class="wrap doc station">
+<div class="lede"><h1>{{name}}氣溫 K 線圖</h1><p>{{lead}}</p></div>
+<figure class="frame"><div class="pic" tabindex="0" role="group" aria-label="K 線圖，窄螢幕可以左右捲動">{{chart}}</div><figcaption><span>最近 120 天。紅 K 是收盤比開盤高，綠色是低，藍柱是雨量，黃線是 20 日均。</span><a class="big" href="/?s={{slug}}">打開看盤畫面</a></figcaption></figure>
+<section><h2>這一年的紀錄</h2><dl class="facts">{{facts}}</dl></section>
+<section><h2>每個月</h2>{{table}}</section>
+<section><h2>{{nearTitle}}</h2><div class="peers">{{near}}</div></section>
+</main>
+<footer class="wrap foot">{{source}}<p class="links"><a href="/guide.html">資料怎麼整理</a><a href="https://sectools.tw/tools/" target="_blank" rel="noopener">SecTools.tw 其他工具</a></p></footer>
+{{support}}
+</body></html>
